@@ -36,6 +36,7 @@ const PhotoListScreen = ({ navigation }: Props) => {
   const handleSearch = useCallback(
     debounce((text: string) => {
       if (text.trim() === '') {
+        // When search is cleared, reset to paginated photo list
         dispatch(fetchPhotos({ page: 0, reset: true }));
       } else {
         dispatch(searchPhotosAsync(text));

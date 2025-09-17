@@ -118,9 +118,8 @@ const photosSlice = createSlice({
         state.status = 'loading';
       })
       .addCase(searchPhotosAsync.fulfilled, (state, action: PayloadAction<Photo[]>) => {
-        state.status = 'succeeded';
-        state.items = action.payload;
-        state.hasMore = false; // Disable infinite scroll after search
+  state.status = 'succeeded';
+  state.items = action.payload;
       })
       .addCase(searchPhotosAsync.rejected, (state, action) => {
         state.status = 'failed';
