@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { getPhotos, searchPhotos, getPhotoItem, Photo } from '../../api/apiService';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
 
 interface PhotosState {
   items: Photo[];
@@ -21,8 +21,8 @@ export const fetchPhotos = createAsyncThunk<
   'photos/fetchPhotos',
   async ({ page, reset = false }, { rejectWithValue }) => {
     try {
-      const start = reset ? 0 : page * PAGE_SIZE;
-      const response = await getPhotos(start, PAGE_SIZE);
+  const start = reset ? 0 : page * PAGE_SIZE;
+  const response = await getPhotos(start, PAGE_SIZE);
       return { photos: response, page: reset ? 1 : page + 1, reset };
     } catch (error) {
       if (error instanceof Error) {
@@ -107,7 +107,7 @@ const photosSlice = createSlice({
         const { photos, page, reset } = action.payload;
         state.items = reset ? photos : [...state.items, ...photos];
         state.page = page;
-        state.hasMore = photos.length === PAGE_SIZE;
+  state.hasMore = photos.length === PAGE_SIZE;
       })
       .addCase(fetchPhotos.rejected, (state, action) => {
         state.status = 'failed';
