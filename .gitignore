@@ -39,3 +39,9 @@ yarn-error.*
 CLAUDE.md
 .claudeignore
 .mcp.json
+.bmad-core
+.bmad-creative-writing
+.gemini
+.github
+.vscode
+docs

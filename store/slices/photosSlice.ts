@@ -34,6 +34,16 @@ export const fetchPhotos = createAsyncThunk<
 );
 
 // Async thunk for searching photos
+/**
+ * Async thunk for searching photos based on a query string.
+ *
+ * Dispatches an asynchronous action that calls the `searchPhotos` function with the provided query.
+ * Returns an array of `Photo` objects on success.
+ * If an error occurs, it returns a rejected value containing the error message.
+ *
+ * @param query - The search query string used to find photos.
+ * @returns A promise that resolves to an array of `Photo` objects or rejects with an error message.
+ */
 export const searchPhotosAsync = createAsyncThunk<
   Photo[],
   string,
