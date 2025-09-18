@@ -22,11 +22,17 @@ const PhotoItem: React.FC<PhotoItemProps> = ({ title, thumbnailUrl, isFavorite }
         </View>
 
         <View style={styles.iconContainer}>
-          {isFavorite ? (
-            <FontAwesome name="heart" size={18} color={colors.error[500]} />
-          ) : (
-            <FontAwesome name="chevron-right" size={16} color={colors.neutral[400]} />
-          )}
+          <FontAwesome
+            name={isFavorite ? 'heart' : 'heart-o'}
+            size={18}
+            color={isFavorite ? colors.error[500] : colors.neutral[400]}
+            style={{ marginRight: 8 }}
+          />
+          <FontAwesome
+            name="chevron-right"
+            size={16}
+            color={colors.neutral[400]}
+          />
         </View>
       </View>
 
@@ -64,7 +70,9 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamily.primary,
   },
   iconContainer: {
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   separator: {
     height: 0,
