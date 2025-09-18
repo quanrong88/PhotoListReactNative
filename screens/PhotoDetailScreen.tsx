@@ -60,10 +60,6 @@ const PhotoDetailScreen = ({ route }: Props) => {
                 <Text style={styles.metaLabel}>Album</Text>
                 <Text style={styles.metaValue}>{photo.albumId}</Text>
               </View>
-              <View style={styles.metaItem}>
-                <Text style={styles.metaLabel}>Views</Text>
-                <Text style={styles.metaValue}>1.2k</Text>
-              </View>
             </View>
           </View>
         </View>
@@ -197,8 +193,9 @@ const styles = StyleSheet.create({
   },
   metaContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 30,
     paddingTop: spacing[4],
     borderTopWidth: 1,
     borderTopColor: colors.neutral[200],
