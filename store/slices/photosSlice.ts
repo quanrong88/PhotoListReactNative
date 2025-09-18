@@ -3,6 +3,8 @@ import { getPhotos, searchPhotos, getPhotoItem, Photo } from '../../api/apiServi
 
 const PAGE_SIZE = 20;
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 interface PhotosState {
   items: Photo[];
   currentPhoto: Photo | null;
@@ -10,6 +12,7 @@ interface PhotosState {
   error: string | null;
   page: number;
   hasMore: boolean;
+  favorites: Photo[];
 }
 
 // Async thunk for fetching a paginated list of photos
@@ -90,12 +93,27 @@ const initialState: PhotosState = {
   error: null,
   page: 0,
   hasMore: true,
+  favorites: [],
 };
 
 const photosSlice = createSlice({
   name: 'photos',
   initialState,
-  reducers: {},
+  reducers: {
+    toggleFavorite(state, action: PayloadAction<Photo>) {
+      const photo = action.payload;
+      const exists = state.favorites.some(fav => fav.id === photo.id);
+      if (exists) {
+        state.favorites = state.favorites.filter(fav => fav.id !== photo.id);
+      } else {
+        state.favorites.push(photo);
+      }
+      AsyncStorage.setItem('favoritePhotos', JSON.stringify(state.favorites));
+    },
+    setFavorites(state, action: PayloadAction<Photo[]>) {
+      state.favorites = action.payload;
+    },
+  },
   extraReducers: (builder) => {
     builder
       // Reducers for fetchPhotos
@@ -141,4 +159,18 @@ const photosSlice = createSlice({
   },
 });
 
+
+// Thunk to load favorites from AsyncStorage
+export const loadFavorites = () => async (dispatch: any) => {
+  try {
+    const favs = await AsyncStorage.getItem('favoritePhotos');
+    if (favs) {
+      dispatch(photosSlice.actions.setFavorites(JSON.parse(favs)));
+    }
+  } catch (e) {
+    // ignore
+  }
+};
+
+export const { toggleFavorite, setFavorites } = photosSlice.actions;
 export default photosSlice.reducer;

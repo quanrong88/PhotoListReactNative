@@ -6,9 +6,10 @@ import { colors, spacing, typography, borderRadius } from '../styles/designSyste
 interface PhotoItemProps {
   title: string;
   thumbnailUrl: string;
+  isFavorite?: boolean;
 }
 
-const PhotoItem: React.FC<PhotoItemProps> = ({ title, thumbnailUrl }) => {
+const PhotoItem: React.FC<PhotoItemProps> = ({ title, thumbnailUrl, isFavorite }) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.container}>
@@ -21,7 +22,11 @@ const PhotoItem: React.FC<PhotoItemProps> = ({ title, thumbnailUrl }) => {
         </View>
 
         <View style={styles.iconContainer}>
-          <FontAwesome name="chevron-right" size={16} color={colors.neutral[400]} />
+          {isFavorite ? (
+            <FontAwesome name="heart" size={18} color={colors.error[500]} />
+          ) : (
+            <FontAwesome name="chevron-right" size={16} color={colors.neutral[400]} />
+          )}
         </View>
       </View>
 
