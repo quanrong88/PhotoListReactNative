@@ -1,5 +1,8 @@
 import React, { useEffect } from 'react';
-import { View, Text, Image, ActivityIndicator, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, Image, ActivityIndicator, StyleSheet, ScrollView, TouchableOpacity, Alert, ActionSheetIOS, Platform } from 'react-native';
+import * as Sharing from 'expo-sharing';
+import * as MediaLibrary from 'expo-media-library';
+import * as FileSystem from 'expo-file-system';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchPhotoById, toggleFavorite } from '../store/slices/photosSlice';
 import { colors, spacing, typography, borderRadius, shadows } from '../styles/designSystem';
@@ -81,7 +84,74 @@ const PhotoDetailScreen = ({ route }: Props) => {
             {isFavorite ? 'Favorited' : 'Favorite'}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.actionButtonPrimary}>
+        <TouchableOpacity
+          style={styles.actionButtonPrimary}
+          onPress={async () => {
+            const doSave = async () => {
+              try {
+                const { status } = await MediaLibrary.requestPermissionsAsync();
+                if (status !== 'granted') {
+                  Alert.alert('Permission required', 'Camera roll permission is required to save photos.');
+                  return;
+                }
+                let filename = photo.url.split('/').pop() || 'photo.jpg';
+                if (!filename.match(/\.(jpg|jpeg|png|gif)$/i)) {
+                  filename += '.jpg';
+                }
+                const fileUri = FileSystem.cacheDirectory + filename;
+                const downloadRes = await FileSystem.downloadAsync(photo.url, fileUri);
+                if (!downloadRes || !downloadRes.uri) {
+                  throw new Error('Download failed');
+                }
+                await MediaLibrary.saveToLibraryAsync(downloadRes.uri);
+                Alert.alert('Saved', 'Photo saved to camera roll.');
+              } catch (e) {
+                Alert.alert('Error', 'Could not save photo.');
+              }
+            };
+            const doShare = async () => {
+              try {
+                if (!(await Sharing.isAvailableAsync())) {
+                  Alert.alert('Not available', 'Sharing is not available on this device.');
+                  return;
+                }
+                let filename = photo.url.split('/').pop() || 'photo.jpg';
+                if (!filename.match(/\.(jpg|jpeg|png|gif)$/i)) {
+                  filename += '.jpg';
+                }
+                const fileUri = FileSystem.cacheDirectory + filename;
+                await FileSystem.downloadAsync(photo.url, fileUri);
+                await Sharing.shareAsync(fileUri);
+              } catch (e) {
+                Alert.alert('Error', `Could not share photo.\n${e instanceof Error ? e.message : String(e)}`);
+              }
+            };
+            const options = ['Save to Camera Roll', 'AirDrop', 'Cancel'];
+            const cancelButtonIndex = 2;
+            if (Platform.OS === 'ios') {
+              ActionSheetIOS.showActionSheetWithOptions(
+                {
+                  options,
+                  cancelButtonIndex,
+                },
+                (buttonIndex) => {
+                  if (buttonIndex === 0) doSave();
+                  else if (buttonIndex === 1) doShare();
+                }
+              );
+            } else {
+              Alert.alert(
+                'Share Photo',
+                undefined,
+                [
+                  { text: 'Save to Camera Roll', onPress: doSave },
+                  { text: 'AirDrop', onPress: doShare },
+                  { text: 'Cancel', style: 'cancel' },
+                ]
+              );
+            }
+          }}
+        >
           <FontAwesome name="share" size={20} color={colors.background.card} />
           <Text style={styles.actionButtonPrimaryText}>Share</Text>
         </TouchableOpacity>
