@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, Image, ActivityIndicator, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { fetchPhotoById } from '../store/slices/photosSlice';
+import { fetchPhotoById, toggleFavorite } from '../store/slices/photosSlice';
 import { colors, spacing, typography, borderRadius, shadows } from '../styles/designSystem';
 import { FontAwesome } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -12,7 +12,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'PhotoDetail'>;
 const PhotoDetailScreen = ({ route }: Props) => {
   const { id } = route.params;
   const dispatch = useAppDispatch();
-  const { currentPhoto: photo, status } = useAppSelector((state) => state.photos);
+  const { currentPhoto: photo, status, favorites } = useAppSelector((state) => state.photos);
 
   useEffect(() => {
     dispatch(fetchPhotoById(id));
@@ -34,6 +34,8 @@ const PhotoDetailScreen = ({ route }: Props) => {
       </View>
     );
   }
+
+  const isFavorite = favorites.some(fav => fav.id === photo.id);
 
   return (
     <View style={styles.container}>
@@ -63,11 +65,21 @@ const PhotoDetailScreen = ({ route }: Props) => {
           </View>
         </View>
       </ScrollView>
-      
+
       <View style={styles.actionButtons}>
-        <TouchableOpacity style={styles.actionButtonSecondary}>
-          <FontAwesome name="star" size={20} color={colors.neutral[700]} />
-          <Text style={styles.actionButtonSecondaryText}>Favorite</Text>
+        <TouchableOpacity
+          style={styles.actionButtonSecondary}
+          onPress={() => dispatch(toggleFavorite(photo))}
+          accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        >
+          <FontAwesome
+            name={isFavorite ? 'heart' : 'heart-o'}
+            size={20}
+            color={'#000'}
+          />
+          <Text style={styles.actionButtonSecondaryText}>
+            {isFavorite ? 'Favorited' : 'Favorite'}
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.actionButtonPrimary}>
           <FontAwesome name="share" size={20} color={colors.background.card} />
